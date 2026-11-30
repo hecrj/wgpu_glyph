@@ -282,13 +282,8 @@ impl<F: Font + Sync, H: BuildHasher> GlyphBrush<(), F, H> {
         transform: [f32; 16],
     ) -> Result<(), String> {
         self.process_queued(device, staging_belt, encoder);
-        self.pipeline.draw(
-            staging_belt,
-            encoder,
-            target,
-            transform,
-            None,
-        );
+        self.pipeline
+            .draw(staging_belt, encoder, target, transform, None);
 
         Ok(())
     }
@@ -363,6 +358,7 @@ impl<F: Font + Sync, H: BuildHasher> GlyphBrush<wgpu::DepthStencilState, F, H> {
     /// Panics if the provided `target` has a texture format that does not match
     /// the `render_format` provided on creation of the `GlyphBrush`.
     #[inline]
+    #[expect(clippy::too_many_arguments)]
     pub fn draw_queued(
         &mut self,
         device: &wgpu::Device,
@@ -429,6 +425,7 @@ impl<F: Font + Sync, H: BuildHasher> GlyphBrush<wgpu::DepthStencilState, F, H> {
     /// Panics if the provided `target` has a texture format that does not match
     /// the `render_format` provided on creation of the `GlyphBrush`.
     #[inline]
+    #[expect(clippy::too_many_arguments)]
     pub fn draw_queued_with_transform_and_scissoring(
         &mut self,
         device: &wgpu::Device,

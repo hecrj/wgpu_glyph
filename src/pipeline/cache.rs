@@ -88,7 +88,8 @@ impl Cache {
         );
 
         for row in 0..height {
-            padded_data[row * padded_width..row * padded_width + width]
+            padded_data
+                .slice(row * padded_width..row * padded_width + width)
                 .copy_from_slice(&data[row * width..(row + 1) * width])
         }
 

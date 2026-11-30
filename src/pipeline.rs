@@ -51,15 +51,7 @@ impl Pipeline<()> {
         transform: [f32; 16],
         region: Option<Region>,
     ) {
-        draw(
-            self,
-            staging_belt,
-            encoder,
-            target,
-            None,
-            transform,
-            region,
-        );
+        draw(self, staging_belt, encoder, target, None, transform, region);
     }
 }
 
@@ -164,12 +156,8 @@ impl<Depth> Pipeline<Depth> {
         let instances_bytes = bytemuck::cast_slice(instances);
 
         if let Some(size) = NonZeroU64::new(instances_bytes.len() as u64) {
-            let mut instances_view = staging_belt.write_buffer(
-                encoder,
-                &self.instances,
-                0,
-                size,
-            );
+            let mut instances_view =
+                staging_belt.write_buffer(encoder, &self.instances, 0, size);
 
             instances_view.copy_from_slice(instances_bytes);
         }
@@ -276,7 +264,7 @@ fn build<D>(
         device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: None,
             immediate_size: 0,
-            bind_group_layouts: &[&uniform_layout],
+            bind_group_layouts: &[Some(&uniform_layout)],
         });
 
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -293,7 +281,7 @@ fn build<D>(
         vertex: wgpu::VertexState {
             module: &shader,
             entry_point: Some("vs_main"),
-            buffers: &[wgpu::VertexBufferLayout {
+            buffers: &[Some(wgpu::VertexBufferLayout {
                 array_stride: mem::size_of::<Instance>() as u64,
                 step_mode: wgpu::VertexStepMode::Instance,
                 attributes: &wgpu::vertex_attr_array![
@@ -303,7 +291,7 @@ fn build<D>(
                     3 => Float32x2,
                     4 => Float32x4,
                 ],
-            }],
+            })],
             compilation_options: wgpu::PipelineCompilationOptions::default(),
         },
         primitive: wgpu::PrimitiveState {
